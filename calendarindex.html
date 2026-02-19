@@ -1,1357 +1,1474 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Accessible school calendar with large text, color-coded events, and easy event management">
-    <title>School Calendar</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Comic Sans MS', 'Comic Sans', cursive;
-            font-size: 25pt;
-            font-weight: bold;
-            background-color: #f0f0f0;
-            color: #000;
-            padding: 20px;
-            line-height: 1.6;
-        }
-
-        header {
-            text-align: center;
-            margin-bottom: 30px;
-            background-color: #4CAF50;
-            color: white;
-            padding: 20px;
-            border-radius: 10px;
-            border: 3px solid #000;
-        }
-
-        header h1 {
-            font-size: 35pt;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-        }
-
-        .controls {
-            display: flex;
-            gap: 15px;
-            justify-content: center;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-        }
-
-        .quick-events {
-            display: flex;
-            gap: 10px;
-            justify-content: center;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-        }
-
-        .quick-event-btn {
-            font-family: 'Comic Sans MS', 'Comic Sans', cursive;
-            font-size: 18pt;
-            font-weight: bold;
-            padding: 10px 15px;
-            background-color: #9C27B0;
-            color: white;
-            border: 2px solid #000;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .quick-event-btn:hover {
-            background-color: #7B1FA2;
-            transform: scale(1.05);
-        }
-
-        .quick-event-btn:focus {
-            outline: 3px solid #FFD700;
-            outline-offset: 2px;
-        }
-
-        button {
-            font-family: 'Comic Sans MS', 'Comic Sans', cursive;
-            font-size: 25pt;
-            font-weight: bold;
-            padding: 15px 30px;
-            background-color: #2196F3;
-            color: white;
-            border: 3px solid #000;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.2s;
-            min-width: 150px;
-        }
-
-        button:hover {
-            background-color: #0b7dda;
-            transform: scale(1.05);
-        }
-
-        button:active {
-            transform: scale(0.95);
-        }
-
-        button:focus {
-            outline: 4px solid #FFD700;
-            outline-offset: 2px;
-        }
-
-        .month-year {
-            font-size: 32pt;
-            text-align: center;
-            margin: 20px 0;
-            color: #000;
-            background-color: #FFD700;
-            padding: 15px;
-            border-radius: 10px;
-            border: 3px solid #000;
-        }
-
-        .calendar-container {
-            background-color: white;
-            border: 3px solid #000;
-            border-radius: 10px;
-            overflow: hidden;
-            margin-bottom: 30px;
-        }
-
-        .weekdays {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            background-color: #FF6B6B;
-            gap: 0;
-            border-bottom: 3px solid #000;
-        }
-
-        .weekday {
-            padding: 15px;
-            text-align: center;
-            font-weight: bold;
-            color: white;
-            border-right: 2px solid #000;
-            font-size: 22pt;
-        }
-
-        .weekday:last-child {
-            border-right: none;
-        }
-
-        .weekday.weekend {
-            background-color: #FF9999;
-        }
-
-        .days-grid {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 0;
-        }
-
-        .day {
-            min-height: 120px;
-            border: 2px solid #ccc;
-            padding: 12px;
-            background-color: white;
-            position: relative;
-            cursor: pointer;
-            transition: background-color 0.2s;
-        }
-
-        .day:hover {
-            background-color: #e8f5e9;
-        }
-
-        .day.other-month {
-            background-color: #f5f5f5;
-            color: #999;
-        }
-
-        .day.weekend {
-            background-color: #fff3cd;
-        }
-
-        .day.today {
-            background-color: #c8e6c9;
-            border: 3px solid #4CAF50;
-        }
-
-        .day-number {
-            font-size: 20pt;
-            font-weight: bold;
-            margin-bottom: 8px;
-            color: #000;
-        }
-
-        .events {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
-
-        .event {
-            font-size: 13pt;
-            padding: 6px;
-            border-radius: 5px;
-            border: 2px solid #000;
-            word-wrap: break-word;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: normal;
-            line-height: 1.3;
-        }
-
-        .event-time {
-            font-weight: bold;
-            color: #D2691E;
-            display: inline;
-        }
-
-        .event.new {
-            background-color: #90EE90;
-            color: #000;
-            border: 2px solid #228B22;
-        }
-
-        .event.recurring {
-            background-color: #87CEEB;
-            color: #000;
-            border: 2px solid #0047AB;
-        }
-
-        .event.timed {
-            background-color: #FFB347;
-            color: #000;
-            border: 2px solid #FF8C00;
-        }
-
-        .event.deadline {
-            background-color: #FFB6C1;
-            color: #000;
-            border: 2px solid #DC143C;
-        }
-
-        .modal {
-            display: none;
-            position: fixed;
-            z-index: 1000;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.6);
-            animation: fadeIn 0.3s;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-
-        .modal.show {
-            display: block;
-        }
-
-        .modal-content {
-            background-color: white;
-            margin: 20px auto;
-            padding: 25px;
-            border: 4px solid #000;
-            border-radius: 15px;
-            width: 90%;
-            max-width: 500px;
-            max-height: 90vh;
-            overflow-y: auto;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-        }
-
-        .modal-header {
-            font-size: 26pt;
-            margin-bottom: 20px;
-            color: #2196F3;
-            font-weight: bold;
-        }
-
-        .form-group {
-            margin-bottom: 15px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-size: 20pt;
-            color: #000;
-        }
-
-        input[type="text"],
-        input[type="date"],
-        input[type="time"],
-        input[type="color"],
-        select,
-        textarea {
-            font-family: 'Comic Sans MS', 'Comic Sans', cursive;
-            font-size: 18pt;
-            font-weight: bold;
-            width: 100%;
-            padding: 10px;
-            border: 2px solid #000;
-            border-radius: 8px;
-            background-color: #f9f9f9;
-        }
-
-        input[type="color"] {
-            height: 50px;
-            cursor: pointer;
-        }
-
-        textarea {
-            resize: vertical;
-            min-height: 60px;
-        }
-
-        input:focus,
-        select:focus,
-        textarea:focus {
-            outline: 3px solid #FFD700;
-            outline-offset: 2px;
-            background-color: #fffacd;
-        }
-
-        .checkbox-group {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-            margin-top: 8px;
-        }
-
-        .checkbox-item {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .checkbox-item label {
-            margin: 0;
-            font-size: 18pt;
-        }
-
-        input[type="checkbox"] {
-            width: 25px;
-            height: 25px;
-            cursor: pointer;
-        }
-
-        .modal-buttons {
-            display: flex;
-            gap: 12px;
-            margin-top: 20px;
-            flex-wrap: wrap;
-        }
-
-        .btn-save {
-            background-color: #4CAF50;
-            flex: 1;
-            min-width: 120px;
-        }
-
-        .btn-cancel {
-            background-color: #f44336;
-            flex: 1;
-            min-width: 120px;
-        }
-
-        .btn-delete {
-            background-color: #ff9800;
-            flex: 1;
-            min-width: 120px;
-        }
-
-        .color-legend {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            margin-bottom: 30px;
-            background-color: white;
-            padding: 20px;
-            border-radius: 10px;
-            border: 3px solid #000;
-        }
-
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
-        .legend-color {
-            width: 60px;
-            height: 60px;
-            border: 2px solid #000;
-            border-radius: 5px;
-        }
-
-        .legend-text {
-            font-size: 20pt;
-        }
-
-        @media print {
-            @page {
-                size: landscape;
-                margin: 0.5in;
-            }
-
-            body {
-                background-color: white;
-                padding: 5px;
-            }
-
-            header {
-                page-break-after: avoid;
-                font-size: 16pt;
-                padding: 10px;
-            }
-
-            header h1 {
-                font-size: 20pt;
-                margin-bottom: 5px;
-            }
-
-            header p {
-                display: none;
-            }
-
-            .controls {
-                display: none;
-            }
-
-            .quick-events {
-                display: none;
-            }
-
-            .modal {
-                display: none;
-            }
-
-            .month-year {
-                font-size: 16pt;
-                padding: 8px;
-                margin: 5px 0;
-            }
-
-            .calendar-container {
-                page-break-inside: avoid;
-                border: 1px solid #000;
-                margin-bottom: 0.3in;
-            }
-
-            .weekdays {
-                grid-template-columns: repeat(5, 1fr);
-            }
-
-            .days-grid {
-                grid-template-columns: repeat(5, 1fr);
-                grid-template-rows: repeat(2, 1fr);
-                page-break-inside: avoid;
-            }
-
-            .day {
-                min-height: 2.5in;
-                border: 1px solid #000;
-                page-break-inside: avoid;
-                padding: 5px;
-            }
-
-            .day-number {
-                font-size: 14pt;
-                margin-bottom: 5px;
-            }
-
-            .event {
-                font-size: 10pt;
-                padding: 2px;
-                border: 1px solid #000;
-                line-height: 1.2;
-            }
-
-            .event-time {
-                font-size: 9pt;
-            }
-
-            button {
-                display: none;
-            }
-
-            .color-legend {
-                display: none;
-            }
-
-            .monthly-summary {
-                display: none;
-            }
-
-            .weekday {
-                padding: 8px;
-                font-size: 14pt;
-            }
-        }
-
-        .event-detail {
-            font-size: 16pt;
-            margin-top: 8px;
-            color: #333;
-            font-weight: normal;
-        }
-
-        .time-display {
-            font-size: 18pt;
-            font-weight: bold;
-            color: #D2691E;
-        }
-
-        .recurring-badge {
-            font-size: 14pt;
-            color: #0047AB;
-            font-weight: bold;
-        }
-
-        .close-modal {
-            position: absolute;
-            right: 20px;
-            top: 15px;
-            font-size: 30pt;
-            cursor: pointer;
-            color: #f44336;
-            background: none;
-            border: none;
-            padding: 0;
-            min-width: auto;
-        }
-
-        .close-modal:hover {
-            transform: scale(1.2);
-        }
-
-        .modal-content {
-            position: relative;
-        }
-
-        .event-list {
-            background-color: #f0f0f0;
-            padding: 15px;
-            border-radius: 8px;
-            margin-top: 15px;
-            max-height: 150px;
-            overflow-y: auto;
-        }
-
-        .event-list-item {
-            background-color: white;
-            padding: 10px;
-            margin-bottom: 8px;
-            border-radius: 5px;
-            border-left: 4px solid #2196F3;
-            font-size: 18pt;
-        }
-
-        .no-events {
-            color: #999;
-            font-style: italic;
-        }
-
-        .monthly-summary {
-            background-color: white;
-            border: 3px solid #000;
-            border-radius: 10px;
-            padding: 20px;
-            margin-bottom: 30px;
-        }
-
-        .summary-title {
-            font-size: 24pt;
-            font-weight: bold;
-            margin-bottom: 15px;
-            color: #2196F3;
-        }
-
-        .summary-content {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 15px;
-        }
-
-        .summary-event {
-            background-color: #f9f9f9;
-            padding: 12px;
-            border-left: 4px solid #2196F3;
-            border-radius: 5px;
-            font-size: 18pt;
-        }
-
-        .summary-event-title {
-            font-weight: bold;
-            color: #000;
-        }
-
-        .summary-event-date {
-            font-size: 16pt;
-            color: #666;
-            margin-top: 5px;
-        }
-
-        .empty-summary {
-            color: #999;
-            font-size: 20pt;
-            text-align: center;
-            padding: 20px;
-            font-style: italic;
-        }
-
-        @media (max-width: 1024px) {
-            .weekdays,
-            .days-grid {
-                grid-template-columns: repeat(7, 1fr);
-            }
-
-            .day {
-                min-height: 100px;
-                font-size: 20pt;
-            }
-
-            .event {
-                font-size: 13pt;
-            }
-        }
-
-        @media (max-width: 768px) {
-            body {
-                font-size: 20pt;
-                padding: 10px;
-            }
-
-            header h1 {
-                font-size: 28pt;
-            }
-
-            .day {
-                min-height: 80px;
-                padding: 8px;
-            }
-
-            .event {
-                font-size: 12pt;
-            }
-
-            .month-year {
-                font-size: 26pt;
-            }
-
-            button {
-                font-size: 20pt;
-                padding: 12px 20px;
-            }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Accessible school calendar for special education: colorful, large text, drag-and-drop events">
+  <title>📅 School Calendar</title>
+  <style>
+    /* ============================================================
+       CSS CUSTOM PROPERTIES — change these to retheme the whole app
+    ============================================================ */
+    :root {
+      --font:              'Comic Sans MS', 'Chalkboard SE', cursive;
+      --bg:                #f0ebff;
+      --header-bg:         #5e35b1;
+      --header-fg:         #ffffff;
+      --weekday-bg:        #3949ab;
+      --weekday-fg:        #ffffff;
+      --day-border:        #c5cae9;
+      --today-bg:          #fffde7;
+      --today-ring:        #f9a825;
+      --other-month-bg:    #f5f5f5;
+      --other-month-fg:    #bdbdbd;
+      --cell-hover-bg:     #ede7f6;
+      --drag-over-bg:      #e8eaf6;
+      --legend-bg:         #ffffff;
+      --card-bg:           #ffffff;
+      --summary-bg:        #ffffff;
+      --radius-lg:         14px;
+      --radius-md:         10px;
+      --radius-sm:         7px;
+      --shadow:            0 4px 16px rgba(0,0,0,0.13);
+      --shadow-sm:         0 2px 8px rgba(0,0,0,0.10);
+      --transition:        0.15s ease;
+
+      /* Event type colors (background, text, border) */
+      --chip-class-bg:     #bbdefb;
+      --chip-class-fg:     #0d47a1;
+      --chip-class-bd:     #1565c0;
+
+      --chip-activity-bg:  #c8e6c9;
+      --chip-activity-fg:  #1b5e20;
+      --chip-activity-bd:  #2e7d32;
+
+      --chip-meal-bg:      #ffe0b2;
+      --chip-meal-fg:      #bf360c;
+      --chip-meal-bd:      #e64a19;
+
+      --chip-special-bg:   #fce4ec;
+      --chip-special-fg:   #880e4f;
+      --chip-special-bd:   #c2185b;
+
+      --chip-deadline-bg:  #ffcdd2;
+      --chip-deadline-fg:  #b71c1c;
+      --chip-deadline-bd:  #c62828;
+
+      --chip-reminder-bg:  #e1bee7;
+      --chip-reminder-fg:  #4a148c;
+      --chip-reminder-bd:  #6a1b9a;
+    }
+
+    /* ============================================================
+       RESET & BASE
+    ============================================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font);
+      font-size: 17px;
+      background: var(--bg);
+      color: #1a1a2e;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* ============================================================
+       LAYOUT WRAPPER
+    ============================================================ */
+    .app {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    /* ============================================================
+       HEADER
+    ============================================================ */
+    .app-header {
+      background: var(--header-bg);
+      color: var(--header-fg);
+      border-radius: var(--radius-lg);
+      padding: 20px 28px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+      border: 3px solid #311b92;
+    }
+
+    .app-header h1 {
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      text-shadow: 2px 2px 0 rgba(0,0,0,0.25);
+      letter-spacing: 0.5px;
+    }
+
+    .header-sub {
+      font-size: 0.95rem;
+      opacity: 0.85;
+      margin-top: 4px;
+    }
+
+    .header-emoji {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      user-select: none;
+    }
+
+    /* ============================================================
+       COLOR LEGEND
+    ============================================================ */
+    .legend {
+      background: var(--legend-bg);
+      border: 3px solid var(--day-border);
+      border-radius: var(--radius-lg);
+      padding: 14px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .legend-heading {
+      font-size: 1rem;
+      font-weight: bold;
+      color: var(--header-bg);
+      margin-right: 4px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: #f5f5f5;
+      border: 2px solid #e0e0e0;
+      border-radius: 20px;
+      padding: 5px 12px;
+      font-size: 0.9rem;
+      font-weight: bold;
+    }
+
+    .legend-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid rgba(0,0,0,0.18);
+      flex-shrink: 0;
+    }
+
+    /* ============================================================
+       CONTROLS
+    ============================================================ */
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .month-label {
+      font-size: clamp(1.2rem, 2.5vw, 1.75rem);
+      font-weight: bold;
+      background: #fff176;
+      color: #1a1a2e;
+      border: 3px solid var(--today-ring);
+      border-radius: var(--radius-md);
+      padding: 10px 22px;
+      min-width: 260px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .action-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ============================================================
+       BUTTONS — base style
+    ============================================================ */
+    .btn {
+      font-family: var(--font);
+      font-size: 1rem;
+      font-weight: bold;
+      padding: 11px 20px;
+      border: 3px solid rgba(0,0,0,0.18);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      color: #fff;
+      background: #3949ab;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.18);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition:
+        transform var(--transition),
+        box-shadow var(--transition),
+        filter var(--transition);
+      user-select: none;
+    }
+
+    .btn:hover  { filter: brightness(1.12); transform: translateY(-2px); box-shadow: 0 6px 0 rgba(0,0,0,0.18); }
+    .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,0.18); }
+    .btn:focus-visible { outline: 4px solid #ffd700; outline-offset: 3px; }
+
+    .btn-nav     { background: #5c6bc0; font-size: 1.3rem; padding: 11px 16px; }
+    .btn-today   { background: #f9a825; color: #1a1a2e; }
+    .btn-add     { background: #43a047; }
+    .btn-print   { background: #546e7a; }
+    .btn-save    { background: #43a047; flex: 1; justify-content: center; min-width: 110px; }
+    .btn-delete  { background: #e53935; flex: 1; justify-content: center; min-width: 110px; }
+    .btn-cancel  { background: #78909c; flex: 1; justify-content: center; min-width: 110px; }
+    .btn-quick   { background: #8e24aa; font-size: 0.95rem; padding: 9px 15px; }
+
+    /* ============================================================
+       QUICK ADD BAR
+    ============================================================ */
+    .quick-bar {
+      background: var(--card-bg);
+      border: 3px solid #e1bee7;
+      border-radius: var(--radius-lg);
+      padding: 12px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .quick-bar-label {
+      font-size: 1rem;
+      font-weight: bold;
+      color: #8e24aa;
+    }
+
+    /* ============================================================
+       CALENDAR BOX
+    ============================================================ */
+    .calendar-box {
+      background: #fff;
+      border: 3px solid var(--day-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    /* Weekday header row */
+    .weekday-header {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: var(--weekday-bg);
+    }
+
+    .weekday-cell {
+      padding: 14px 8px;
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: var(--weekday-fg);
+      border-right: 2px solid rgba(255,255,255,0.18);
+    }
+
+    .weekday-cell:last-child { border-right: none; }
+
+    /* Day grid */
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .day-cell {
+      min-height: 148px;
+      border-right: 2px solid var(--day-border);
+      border-bottom: 2px solid var(--day-border);
+      padding: 10px 9px;
+      background: #fff;
+      cursor: pointer;
+      transition: background var(--transition);
+      position: relative;
+    }
+
+    .day-cell:nth-child(5n)  { border-right: none; }
+    .day-cell:hover          { background: var(--cell-hover-bg); }
+    .day-cell.other-month    { background: var(--other-month-bg); pointer-events: none; }
+    .day-cell.other-month .day-num { color: var(--other-month-fg); }
+
+    .day-cell.is-today {
+      background: var(--today-bg);
+      /* Override the generic border on all four sides */
+      outline: 3px solid var(--today-ring);
+      outline-offset: -3px;
+    }
+
+    .day-cell.drag-over {
+      background: var(--drag-over-bg);
+      outline: 3px dashed #3949ab;
+      outline-offset: -3px;
+    }
+
+    /* Day number */
+    .day-num {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 7px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .today-badge {
+      background: var(--today-ring);
+      color: #fff;
+      font-size: 0.6rem;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      padding: 2px 7px;
+      border-radius: 10px;
+      text-transform: uppercase;
+    }
+
+    /* Events inside a day */
+    .day-events {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* ============================================================
+       EVENT CHIPS — draggable, colorful, readable
+    ============================================================ */
+    .event-chip {
+      display: flex;
+      align-items: flex-start;
+      gap: 5px;
+      padding: 5px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: bold;
+      border: 2px solid rgba(0,0,0,0.14);
+      cursor: grab;
+      line-height: 1.25;
+      word-break: break-word;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+
+    .event-chip:hover      { transform: scale(1.04); box-shadow: 0 3px 10px rgba(0,0,0,0.18); }
+    .event-chip:active     { cursor: grabbing; }
+    .event-chip:focus-visible { outline: 3px solid #ffd700; outline-offset: 2px; }
+    .event-chip.dragging   { opacity: 0.35; }
+
+    .chip-icon { flex-shrink: 0; }
+
+    /* Named event-type color classes */
+    .chip-class    { background: var(--chip-class-bg);    color: var(--chip-class-fg);    border-color: var(--chip-class-bd);    }
+    .chip-activity { background: var(--chip-activity-bg); color: var(--chip-activity-fg); border-color: var(--chip-activity-bd); }
+    .chip-meal     { background: var(--chip-meal-bg);     color: var(--chip-meal-fg);     border-color: var(--chip-meal-bd);     }
+    .chip-special  { background: var(--chip-special-bg);  color: var(--chip-special-fg);  border-color: var(--chip-special-bd);  }
+    .chip-deadline { background: var(--chip-deadline-bg); color: var(--chip-deadline-fg); border-color: var(--chip-deadline-bd); }
+    .chip-reminder { background: var(--chip-reminder-bg); color: var(--chip-reminder-fg); border-color: var(--chip-reminder-bd); }
+
+    /* ============================================================
+       MONTHLY SUMMARY
+    ============================================================ */
+    .summary-box {
+      background: var(--summary-bg);
+      border: 3px solid var(--day-border);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .summary-heading {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: var(--header-bg);
+      margin-bottom: 14px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 10px;
+    }
+
+    .summary-card {
+      border-radius: var(--radius-md);
+      border: 2px solid rgba(0,0,0,0.1);
+      padding: 11px 13px;
+      cursor: pointer;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+
+    .summary-card:hover      { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+    .summary-card-title      { font-weight: bold; font-size: 0.95rem; }
+    .summary-card-date       { font-size: 0.82rem; margin-top: 3px; opacity: 0.72; }
+    .summary-empty           { color: #aaa; font-style: italic; font-size: 1rem; }
+
+    /* ============================================================
+       TOAST NOTIFICATIONS
+    ============================================================ */
+    #toastContainer {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 9999;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #323232;
+      color: #fff;
+      padding: 13px 20px;
+      border-radius: var(--radius-md);
+      font-family: var(--font);
+      font-size: 0.95rem;
+      font-weight: bold;
+      box-shadow: var(--shadow);
+      animation: toastIn 0.28s ease, toastOut 0.35s ease 2.65s forwards;
+      max-width: 300px;
+    }
+
+    .toast.success { background: #388e3c; }
+    .toast.error   { background: #d32f2f; }
+    .toast.info    { background: #1565c0; }
+
+    @keyframes toastIn  { from { transform: translateX(80px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    @keyframes toastOut { from { opacity: 1; } to { opacity: 0; } }
+
+    /* ============================================================
+       MODAL
+    ============================================================ */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.58);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: backdropIn 0.2s ease;
+    }
+
+    @keyframes backdropIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .modal {
+      background: #fff;
+      border-radius: 18px;
+      border: 4px solid var(--header-bg);
+      padding: 26px 30px;
+      width: 100%;
+      max-width: 510px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.38);
+      position: relative;
+      animation: modalIn 0.22s ease;
+    }
+
+    @keyframes modalIn { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    .modal-title {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--header-bg);
+      margin-bottom: 18px;
+      padding-right: 36px;
+    }
+
+    .modal-close-btn {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      background: #ef5350;
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 34px;
+      height: 34px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform var(--transition);
+    }
+
+    .modal-close-btn:hover       { transform: scale(1.18); }
+    .modal-close-btn:focus-visible { outline: 3px solid #ffd700; }
+
+    /* ============================================================
+       FORM
+    ============================================================ */
+    .form-group { margin-bottom: 16px; }
+
+    .form-group label {
+      display: block;
+      font-size: 1rem;
+      font-weight: bold;
+      margin-bottom: 5px;
+      color: #333;
+    }
+
+    .form-group input[type="text"],
+    .form-group input[type="date"],
+    .form-group input[type="time"],
+    .form-group select,
+    .form-group textarea {
+      font-family: var(--font);
+      font-size: 1rem;
+      font-weight: bold;
+      width: 100%;
+      padding: 10px 13px;
+      border: 3px solid var(--day-border);
+      border-radius: var(--radius-md);
+      background: #fafafa;
+      color: #1a1a2e;
+      transition: border-color var(--transition), background var(--transition);
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--header-bg);
+      background: #f3e5ff;
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 68px;
+    }
+
+    /* Color swatches */
+    .color-swatches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .color-swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-sm);
+      border: 3px solid rgba(0,0,0,0.14);
+      cursor: pointer;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+
+    .color-swatch:hover           { transform: scale(1.22); }
+    .color-swatch.active          { box-shadow: 0 0 0 3px #ffd700; border-color: #1a1a2e; }
+    .color-swatch:focus-visible   { outline: 3px solid #ffd700; outline-offset: 2px; }
+
+    /* Recurring day checkboxes */
+    .day-checks {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .day-check {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .day-check input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      cursor: pointer;
+      accent-color: var(--header-bg);
+    }
+
+    .day-check span {
+      font-size: 0.82rem;
+      font-weight: bold;
+    }
+
+    /* Modal action buttons */
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
+
+    /* ============================================================
+       SCREEN-READER-ONLY HELPER
+    ============================================================ */
+    .sr-only {
+      position: absolute;
+      width: 1px; height: 1px;
+      padding: 0; margin: -1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ============================================================
+       PRINT STYLES
+    ============================================================ */
+    @media print {
+      @page { size: landscape; margin: 0.45in; }
+
+      .app-header,
+      .legend,
+      .controls,
+      .quick-bar,
+      .summary-box,
+      #toastContainer,
+      .modal-backdrop { display: none !important; }
+
+      body { background: #fff; }
+
+      .calendar-box {
+        box-shadow: none;
+        border: 2px solid #000;
+        border-radius: 0;
+      }
+
+      .weekday-bg { background: #ddd !important; }
+      .weekday-cell { color: #000 !important; }
+
+      .day-cell {
+        min-height: 2.1in;
+        page-break-inside: avoid;
+      }
+
+      .event-chip {
+        font-size: 0.72rem;
+        border: 1px solid rgba(0,0,0,0.3);
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+    }
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    @media (max-width: 860px) {
+      .month-label  { font-size: 1.2rem; min-width: 200px; }
+      .day-cell     { min-height: 100px; }
+      .event-chip   { font-size: 0.75rem; }
+      .weekday-cell { font-size: 0.95rem; padding: 10px 4px; }
+    }
+
+    @media (max-width: 580px) {
+      .controls     { flex-direction: column; align-items: stretch; }
+      .nav-group    { justify-content: center; }
+      .action-group { justify-content: center; }
+      .month-label  { min-width: unset; }
+      .day-cell     { min-height: 72px; padding: 6px 4px; }
+      .event-chip   { font-size: 0.7rem; }
+    }
+  </style>
 </head>
 <body>
-    <header>
-        <h1>📅 School Calendar</h1>
-        <p>Easy to Read • Colorful Events • Interactive</p>
-    </header>
 
-    <div class="color-legend">
-        <div class="legend-item">
-            <div class="legend-color" style="background-color: #90EE90; border: 2px solid #228B22;"></div>
-            <div class="legend-text">🆕 New Events</div>
-        </div>
-        <div class="legend-item">
-            <div class="legend-color" style="background-color: #87CEEB; border: 2px solid #0047AB;"></div>
-            <div class="legend-text">🔄 Recurring</div>
-        </div>
-        <div class="legend-item">
-            <div class="legend-color" style="background-color: #FFB347; border: 2px solid #FF8C00;"></div>
-            <div class="legend-text">⏰ Timed Event</div>
-        </div>
-        <div class="legend-item">
-            <div class="legend-color" style="background-color: #FFB6C1; border: 2px solid #DC143C;"></div>
-            <div class="legend-text">📌 Deadline</div>
-        </div>
+<!-- Accessible screen-reader live region -->
+<div id="srLive" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<!-- Toast container -->
+<div id="toastContainer" aria-live="polite" aria-label="Notifications"></div>
+
+<!-- ================================================================
+     APP WRAPPER
+================================================================ -->
+<div class="app">
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div>
+      <h1>📅 School Calendar</h1>
+      <p class="header-sub">Easy to Read &bull; Colorful &bull; Drag &amp; Drop</p>
+    </div>
+    <div class="header-emoji" aria-hidden="true">🎓</div>
+  </header>
+
+  <!-- LEGEND -->
+  <div class="legend" role="note" aria-label="Color legend for event types">
+    <span class="legend-heading">Legend:</span>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--chip-class-bg)"></div>📚 Class</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--chip-activity-bg)"></div>⚽ Activity</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--chip-meal-bg)"></div>🍽️ Meal</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--chip-special-bg)"></div>⭐ Special</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--chip-deadline-bg)"></div>📌 Deadline</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--chip-reminder-bg)"></div>🔔 Reminder</div>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="controls">
+    <div class="nav-group">
+      <button class="btn btn-nav" id="prevBtn" aria-label="Previous month">◀</button>
+      <div class="month-label" id="monthLabel" aria-live="polite" aria-atomic="true"></div>
+      <button class="btn btn-nav" id="nextBtn" aria-label="Next month">▶</button>
+    </div>
+    <div class="action-group">
+      <button class="btn btn-today" id="todayBtn">📍 Today</button>
+      <button class="btn btn-add"   id="addEventBtn">➕ Add Event</button>
+      <button class="btn btn-print" id="printBtn">🖨️ Print</button>
+    </div>
+  </div>
+
+  <!-- QUICK ADD BAR -->
+  <div class="quick-bar" role="toolbar" aria-label="Quick-add common events">
+    <span class="quick-bar-label">⚡ Quick Add:</span>
+    <button class="btn btn-quick" data-quick="lunch">🍽️ Lunch</button>
+    <button class="btn btn-quick" data-quick="break">☕ Break</button>
+    <button class="btn btn-quick" data-quick="pe">⚽ PE</button>
+    <button class="btn btn-quick" data-quick="art">🎨 Art</button>
+    <button class="btn btn-quick" data-quick="reading">📖 Reading</button>
+    <button class="btn btn-quick" data-quick="math">🔢 Math</button>
+  </div>
+
+  <!-- CALENDAR -->
+  <div class="calendar-box" role="grid" aria-label="School calendar">
+    <div class="weekday-header" role="row">
+      <div class="weekday-cell" role="columnheader" abbr="Monday">Monday</div>
+      <div class="weekday-cell" role="columnheader" abbr="Tuesday">Tuesday</div>
+      <div class="weekday-cell" role="columnheader" abbr="Wednesday">Wednesday</div>
+      <div class="weekday-cell" role="columnheader" abbr="Thursday">Thursday</div>
+      <div class="weekday-cell" role="columnheader" abbr="Friday">Friday</div>
+    </div>
+    <div class="days-grid" id="daysGrid" role="rowgroup"></div>
+  </div>
+
+  <!-- MONTHLY SUMMARY -->
+  <section class="summary-box" aria-label="This month's events">
+    <h2 class="summary-heading">📋 This Month's Events</h2>
+    <div class="summary-grid" id="summaryGrid">
+      <p class="summary-empty">No events this month.</p>
+    </div>
+  </section>
+
+</div><!-- /.app -->
+
+<!-- ================================================================
+     MODAL — Add / Edit Event
+================================================================ -->
+<div id="eventModal" class="modal-backdrop"
+     role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <button class="modal-close-btn" id="modalCloseBtn" aria-label="Close dialog">✕</button>
+    <h2 class="modal-title" id="modalTitle">➕ Add New Event</h2>
+
+    <div class="form-group">
+      <label for="fTitle">📝 Event Name</label>
+      <input type="text" id="fTitle" placeholder="e.g., Art Class, Lunch Time" required autocomplete="off">
     </div>
 
-    <div class="controls">
-        <button id="prevBtn" aria-label="Previous month">← PREVIOUS</button>
-        <button id="todayBtn" aria-label="Go to today">📍 TODAY</button>
-        <button id="nextBtn" aria-label="Next month">NEXT →</button>
-        <button id="addEventBtn" aria-label="Add new event">➕ ADD EVENT</button>
-        <button id="printBtn" aria-label="Print calendar">🖨️ PRINT</button>
+    <div class="form-group">
+      <label for="fDate">📅 Date</label>
+      <input type="date" id="fDate" required>
     </div>
 
-    <div class="quick-events" role="toolbar" aria-label="Quick event buttons">
-        <button class="quick-event-btn" id="quickLunch" aria-label="Add lunch event">🍽️ LUNCH</button>
-        <button class="quick-event-btn" id="quickBreak" aria-label="Add break event">☕ BREAK</button>
-        <button class="quick-event-btn" id="quickPE" aria-label="Add PE event">⚽ PE</button>
-        <button class="quick-event-btn" id="quickArt" aria-label="Add art event">🎨 ART</button>
+    <div class="form-group">
+      <label for="fTime">⏰ Time <small style="font-weight:normal;opacity:0.7">(optional)</small></label>
+      <input type="time" id="fTime">
     </div>
 
-    <div class="month-year" id="monthYear"></div>
-
-    <div class="calendar-container">
-        <div class="weekdays">
-            <div class="weekday">MON</div>
-            <div class="weekday">TUE</div>
-            <div class="weekday">WED</div>
-            <div class="weekday">THU</div>
-            <div class="weekday">FRI</div>
-        </div>
-        <div class="days-grid" id="daysGrid"></div>
+    <div class="form-group">
+      <label for="fType">🎨 Event Type</label>
+      <select id="fType">
+        <option value="class">📚 Class</option>
+        <option value="activity">⚽ Activity</option>
+        <option value="meal">🍽️ Meal</option>
+        <option value="special">⭐ Special</option>
+        <option value="deadline">📌 Deadline</option>
+        <option value="reminder">🔔 Reminder</option>
+      </select>
     </div>
 
-    <div class="monthly-summary" id="monthlySummary">
-        <div class="summary-title">📋 This Month's Events</div>
-        <div class="summary-content" id="summaryContent">
-            <div class="empty-summary">No events this month</div>
-        </div>
+    <div class="form-group">
+      <label>🌈 Color</label>
+      <div class="color-swatches" id="colorSwatches" role="group" aria-label="Color presets"></div>
+      <input type="color" id="fColor" value="#bbdefb"
+             style="margin-top:9px; height:38px; width:58px; border:2px solid #ccc; border-radius:8px; cursor:pointer; display:block;"
+             aria-label="Custom color picker">
     </div>
 
-    <!-- Add/Edit Event Modal -->
-    <div id="eventModal" class="modal">
-        <div class="modal-content">
-            <button class="close-modal" id="closeModal" aria-label="Close modal">&times;</button>
-            <div class="modal-header" id="modalTitle">Add New Event</div>
-
-            <div class="form-group">
-                <label for="eventTitle">Event Title</label>
-                <input type="text" id="eventTitle" placeholder="e.g., Art Class, Lunch Time" required>
-            </div>
-
-            <div class="form-group">
-                <label for="eventDate">Select Date</label>
-                <input type="date" id="eventDate" required>
-            </div>
-
-            <div class="form-group">
-                <label for="eventTime">Time (Optional)</label>
-                <input type="time" id="eventTime">
-            </div>
-
-            <div class="form-group">
-                <label for="eventType">Event Type</label>
-                <select id="eventType">
-                    <option value="new">🆕 New Event</option>
-                    <option value="recurring">🔄 Recurring Event</option>
-                    <option value="timed">⏰ Timed Event</option>
-                    <option value="deadline">📌 Deadline</option>
-                </select>
-            </div>
-
-            <div class="form-group">
-                <label for="eventColor">Event Color</label>
-                <input type="color" id="eventColor" value="#90EE90">
-            </div>
-
-            <div class="form-group">
-                <label>Repeat Pattern (for recurring events)</label>
-                <div class="checkbox-group">
-                    <div class="checkbox-item">
-                        <input type="checkbox" id="repeatMonday" value="1">
-                        <label for="repeatMonday">Mon</label>
-                    </div>
-                    <div class="checkbox-item">
-                        <input type="checkbox" id="repeatTuesday" value="2">
-                        <label for="repeatTuesday">Tue</label>
-                    </div>
-                    <div class="checkbox-item">
-                        <input type="checkbox" id="repeatWednesday" value="3">
-                        <label for="repeatWednesday">Wed</label>
-                    </div>
-                    <div class="checkbox-item">
-                        <input type="checkbox" id="repeatThursday" value="4">
-                        <label for="repeatThursday">Thu</label>
-                    </div>
-                    <div class="checkbox-item">
-                        <input type="checkbox" id="repeatFriday" value="5">
-                        <label for="repeatFriday">Fri</label>
-                    </div>
-                    <div class="checkbox-item">
-                        <input type="checkbox" id="repeatSaturday" value="6">
-                        <label for="repeatSaturday">Sat</label>
-                    </div>
-                    <div class="checkbox-item">
-                        <input type="checkbox" id="repeatSunday" value="0">
-                        <label for="repeatSunday">Sun</label>
-                    </div>
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label for="eventDescription">Description (Optional)</label>
-                <textarea id="eventDescription" placeholder="Add details about the event..."></textarea>
-            </div>
-
-            <div class="modal-buttons">
-                <button class="btn-save" id="saveEventBtn">💾 SAVE</button>
-                <button class="btn-delete" id="deleteEventBtn" style="display:none;">🗑️ DELETE</button>
-                <button class="btn-cancel" id="cancelBtn">❌ CANCEL</button>
-            </div>
-        </div>
+    <div class="form-group">
+      <label>🔁 Repeat on Days <small style="font-weight:normal;opacity:0.7">(leave blank for one-time)</small></label>
+      <div class="day-checks" role="group" aria-label="Repeat days">
+        <label class="day-check"><input type="checkbox" value="1"><span>Mon</span></label>
+        <label class="day-check"><input type="checkbox" value="2"><span>Tue</span></label>
+        <label class="day-check"><input type="checkbox" value="3"><span>Wed</span></label>
+        <label class="day-check"><input type="checkbox" value="4"><span>Thu</span></label>
+        <label class="day-check"><input type="checkbox" value="5"><span>Fri</span></label>
+      </div>
     </div>
 
-    <script>
-        // State Management
-        let currentDate = new Date();
-        let events = [];
-        let editingEventId = null;
-
-        // Convert 24-hour time to 12-hour AM/PM format
-        function formatTimeDisplay(time24) {
-            if (!time24) return '';
-            const [hours, minutes] = time24.split(':');
-            const hour = parseInt(hours);
-            const minute = minutes;
-            const ampm = hour >= 12 ? 'PM' : 'AM';
-            const hour12 = hour === 0 ? 12 : hour > 12 ? hour - 12 : hour;
-            return `${hour12}:${minute} ${ampm}`;
-        }
-
-        // Load events from localStorage
-        function loadEvents() {
-            const stored = localStorage.getItem('calendarEvents');
-            if (stored) {
-                events = JSON.parse(stored);
-            } else {
-                // Load dummy events for demonstration
-                loadDummyEvents();
-            }
-        }
-
-        // Load dummy events for easier iteration
-        function loadDummyEvents() {
-            const today = new Date();
-            const nextMonday = new Date(today);
-            nextMonday.setDate(today.getDate() + (1 - today.getDay() + 7) % 7 || 7);
-
-            events = [
-                {
-                    id: '1',
-                    title: 'Morning Meeting',
-                    date: formatDate(today),
-                    time: '09:00',
-                    eventType: 'timed',
-                    description: 'Daily morning check-in',
-                    recurring: true,
-                    recurringDays: ['1', '2', '3', '4', '5']
-                },
-                {
-                    id: '2',
-                    title: 'Lunch Time',
-                    date: formatDate(today),
-                    time: '12:00',
-                    eventType: 'recurring',
-                    description: 'Lunch in the cafeteria',
-                    recurring: true,
-                    recurringDays: ['1', '2', '3', '4', '5']
-                },
-                {
-                    id: '3',
-                    title: 'Art Class',
-                    date: formatDate(new Date(today.getTime() + 86400000 * 2)),
-                    time: '14:00',
-                    eventType: 'new',
-                    description: 'Creative art activities',
-                    recurring: false,
-                    recurringDays: []
-                },
-                {
-                    id: '4',
-                    title: 'PE Class',
-                    date: formatDate(new Date(today.getTime() + 86400000 * 4)),
-                    time: '15:30',
-                    eventType: 'timed',
-                    description: 'Physical education',
-                    recurring: false,
-                    recurringDays: []
-                },
-                {
-                    id: '5',
-                    title: 'Break',
-                    date: formatDate(today),
-                    time: '10:30',
-                    eventType: 'timed',
-                    description: 'Mid-morning break',
-                    recurring: true,
-                    recurringDays: ['1', '2', '3', '4', '5']
-                }
-            ];
-            saveEvents();
-        }
-
-        // Save events to localStorage
-        function saveEvents() {
-            localStorage.setItem('calendarEvents', JSON.stringify(events));
-        }
-
-        // Initialize
-        function init() {
-            loadEvents();
-            renderCalendar();
-            updateMonthlySummary();
-            attachEventListeners();
-        }
-
-        // Get all events for a specific date
-        function getEventsForDate(date) {
-            const dateStr = formatDate(date);
-            let result = [];
-
-            events.forEach(event => {
-                if (event.recurring && event.recurringDays) {
-                    const dayOfWeek = date.getDay();
-                    if (event.recurringDays.includes(dayOfWeek.toString())) {
-                        result.push(event);
-                    }
-                } else if (event.date === dateStr) {
-                    result.push(event);
-                }
-            });
-
-            return result;
-        }
-
-        // Format date as YYYY-MM-DD
-        function formatDate(date) {
-            const year = date.getFullYear();
-            const month = String(date.getMonth() + 1).padStart(2, '0');
-            const day = String(date.getDate()).padStart(2, '0');
-            return `${year}-${month}-${day}`;
-        }
-
-        // Format date for display
-        function formatDateDisplay(dateStr) {
-            const [year, month, day] = dateStr.split('-');
-            return `${month}/${day}/${year}`;
-        }
-
-        // Adjust color brightness for borders
-        function adjustColorBrightness(color, percent) {
-            const num = parseInt(color.replace("#", ""), 16);
-            const amt = Math.round(2.55 * percent);
-            const R = Math.max(0, Math.min(255, (num >> 16) + amt));
-            const G = Math.max(0, Math.min(255, (num >> 8 & 0x00FF) + amt));
-            const B = Math.max(0, Math.min(255, (num & 0x0000FF) + amt));
-            return "#" + (0x1000000 + (R << 16) + (G << 8) + B).toString(16).slice(1);
-        }
-
-        // Render calendar
-        function renderCalendar() {
-            const year = currentDate.getFullYear();
-            const month = currentDate.getMonth();
-
-            // Update month/year display
-            const options = { month: 'long', year: 'numeric' };
-            document.getElementById('monthYear').textContent =
-                currentDate.toLocaleDateString('en-US', options).toUpperCase();
-
-            // Get first day of month and number of days
-            const firstDay = new Date(year, month, 1).getDay();
-            const daysInMonth = new Date(year, month + 1, 0).getDate();
-            const daysInPrevMonth = new Date(year, month, 0).getDate();
-
-            // Adjust for Monday start (0 = Sunday, need to convert)
-            const adjustedFirstDay = firstDay === 0 ? 6 : firstDay - 1;
-
-            const daysGrid = document.getElementById('daysGrid');
-            daysGrid.innerHTML = '';
-
-            // Previous month's days (Mon-Fri only)
-            for (let i = adjustedFirstDay - 1; i >= 0; i--) {
-                const dayNum = daysInPrevMonth - i;
-                const dayElement = createDayElement(dayNum, true, null);
-                daysGrid.appendChild(dayElement);
-            }
-
-            // Current month's days (Mon-Fri only, skip weekends)
-            for (let day = 1; day <= daysInMonth; day++) {
-                const date = new Date(year, month, day);
-                const dayOfWeek = date.getDay();
-
-                // Skip Saturdays (6) and Sundays (0)
-                if (dayOfWeek === 0 || dayOfWeek === 6) {
-                    continue;
-                }
-
-                const isToday = isDateToday(date);
-                const dayElement = createDayElement(day, false, date, isToday);
-                daysGrid.appendChild(dayElement);
-            }
-
-            // Next month's days (Mon-Fri only)
-            const totalCells = daysGrid.children.length;
-            const remainingCells = 10 - (totalCells % 10); // 2 weeks × 5 days = 10
-            if (remainingCells < 10) {
-                for (let day = 1; day <= remainingCells; day++) {
-                    const dayElement = createDayElement(day, true, null);
-                    daysGrid.appendChild(dayElement);
-                }
-            }
-        }
-
-        // Create day element
-        function createDayElement(dayNum, isOtherMonth, date, isToday = false) {
-            const dayElement = document.createElement('div');
-            dayElement.className = 'day';
-
-            if (isOtherMonth) {
-                dayElement.classList.add('other-month');
-            }
-
-            if (date) {
-                if (isToday) {
-                    dayElement.classList.add('today');
-                }
-
-                dayElement.onclick = () => openEventModal(date);
-            }
-
-            const dayNumber = document.createElement('div');
-            dayNumber.className = 'day-number';
-            dayNumber.textContent = dayNum;
-            dayElement.appendChild(dayNumber);
-
-            if (date) {
-                const dayEvents = getEventsForDate(date);
-                if (dayEvents.length > 0) {
-                    const eventsContainer = document.createElement('div');
-                    eventsContainer.className = 'events';
-
-                    dayEvents.forEach(event => {
-                        const eventElement = document.createElement('div');
-                        eventElement.className = `event ${event.eventType}`;
-
-                        // Apply custom color if available
-                        if (event.color) {
-                            eventElement.style.backgroundColor = event.color;
-                            eventElement.style.borderColor = adjustColorBrightness(event.color, -30);
-                        }
-
-                        let eventText = event.title;
-                        if (event.time) {
-                            const displayTime = formatTimeDisplay(event.time);
-                            eventText = `${displayTime} ${event.title}`;
-                        }
-
-                        if (event.recurring) {
-                            eventText += ' 🔄';
-                        }
-
-                        eventElement.textContent = eventText;
-                        eventElement.title = event.description || event.title;
-                        eventElement.onclick = (e) => {
-                            e.stopPropagation();
-                            openEventModal(date, event.id);
-                        };
-                        eventElement.setAttribute('role', 'button');
-                        eventElement.setAttribute('tabindex', '0');
-
-                        eventsContainer.appendChild(eventElement);
-                    });
-
-                    dayElement.appendChild(eventsContainer);
-                }
-            }
-
-            return dayElement;
-        }
-
-        // Check if date is today
-        function isDateToday(date) {
-            const today = new Date();
-            return date.getDate() === today.getDate() &&
-                   date.getMonth() === today.getMonth() &&
-                   date.getFullYear() === today.getFullYear();
-        }
-
-        // Open event modal
-        function openEventModal(date, eventId = null) {
-            editingEventId = eventId;
-            const modal = document.getElementById('eventModal');
-            const modalTitle = document.getElementById('modalTitle');
-            const deleteBtn = document.getElementById('deleteEventBtn');
-
-            // Reset form
-            document.getElementById('eventTitle').value = '';
-            document.getElementById('eventTime').value = '';
-            document.getElementById('eventType').value = 'new';
-            document.getElementById('eventColor').value = '#90EE90';
-            document.getElementById('eventDescription').value = '';
-            document.getElementById('eventDate').value = formatDate(date);
-
-            // Reset checkboxes
-            document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
-                cb.checked = false;
-            });
-
-            if (eventId) {
-                const event = events.find(e => e.id === eventId);
-                if (event) {
-                    modalTitle.textContent = 'Edit Event';
-                    document.getElementById('eventTitle').value = event.title;
-                    document.getElementById('eventTime').value = event.time || '';
-                    document.getElementById('eventType').value = event.eventType;
-                    document.getElementById('eventColor').value = event.color || '#90EE90';
-                    document.getElementById('eventDescription').value = event.description || '';
-
-                    if (event.recurringDays) {
-                        event.recurringDays.forEach(day => {
-                            const dayMap = {
-                                '0': 'Sunday',
-                                '1': 'Monday',
-                                '2': 'Tuesday',
-                                '3': 'Wednesday',
-                                '4': 'Thursday',
-                                '5': 'Friday',
-                                '6': 'Saturday'
-                            };
-                            document.getElementById(`repeat${dayMap[day]}`).checked = true;
-                        });
-                    }
-
-                    deleteBtn.style.display = 'block';
-                }
-            } else {
-                modalTitle.textContent = 'Add New Event';
-                deleteBtn.style.display = 'none';
-            }
-
-            modal.classList.add('show');
-        }
-
-        // Close event modal
-        function closeEventModal() {
-            const modal = document.getElementById('eventModal');
-            modal.classList.remove('show');
-            editingEventId = null;
-        }
-
-        // Save event
-        function saveEvent() {
-            const title = document.getElementById('eventTitle').value.trim();
-            const time = document.getElementById('eventTime').value;
-            const eventType = document.getElementById('eventType').value;
-            const color = document.getElementById('eventColor').value;
-            const description = document.getElementById('eventDescription').value;
-            const dateStr = document.getElementById('eventDate').value;
-
-            if (!title || !dateStr) {
-                alert('Please fill in event title and date');
-                return;
-            }
-
-            // Get recurring days if selected
-            const recurringDays = [];
-            ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].forEach((day, index) => {
-                const checkbox = document.getElementById(`repeat${day}`);
-                if (checkbox && checkbox.checked) {
-                    recurringDays.push(index === 6 ? '0' : index + 1);
-                }
-            });
-
-            const isRecurring = recurringDays.length > 0;
-
-            // Date is already in YYYY-MM-DD format from the date input
-            const formattedDate = dateStr;
-
-            if (editingEventId) {
-                // Update existing event
-                const eventIndex = events.findIndex(e => e.id === editingEventId);
-                if (eventIndex !== -1) {
-                    events[eventIndex] = {
-                        id: editingEventId,
-                        title,
-                        date: formattedDate,
-                        time,
-                        eventType,
-                        color,
-                        description,
-                        recurring: isRecurring,
-                        recurringDays: isRecurring ? recurringDays : []
-                    };
-                }
-            } else {
-                // Create new event
-                const newEvent = {
-                    id: Date.now().toString(),
-                    title,
-                    date: formattedDate,
-                    time,
-                    eventType,
-                    color,
-                    description,
-                    recurring: isRecurring,
-                    recurringDays: isRecurring ? recurringDays : []
-                };
-                events.push(newEvent);
-            }
-
-            saveEvents();
-            renderCalendar();
-            updateMonthlySummary();
-            closeEventModal();
-        }
-
-        // Delete event
-        function deleteEvent() {
-            if (editingEventId && confirm('Are you sure you want to delete this event?')) {
-                events = events.filter(e => e.id !== editingEventId);
-                saveEvents();
-                renderCalendar();
-                updateMonthlySummary();
-                closeEventModal();
-            }
-        }
-
-        // Generate monthly summary of all events
-        function updateMonthlySummary() {
-            const year = currentDate.getFullYear();
-            const month = currentDate.getMonth();
-
-            // Get all events in the current month
-            const monthEvents = [];
-            for (let day = 1; day <= new Date(year, month + 1, 0).getDate(); day++) {
-                const date = new Date(year, month, day);
-                const dateEvents = getEventsForDate(date);
-                dateEvents.forEach(event => {
-                    // Avoid duplicates for recurring events
-                    if (!monthEvents.find(e => e.id === event.id && e.displayDate === formatDate(date))) {
-                        monthEvents.push({
-                            ...event,
-                            displayDate: formatDate(date),
-                            displayDateFormatted: date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-                        });
-                    }
-                });
-            }
-
-            const summaryContent = document.getElementById('summaryContent');
-
-            if (monthEvents.length === 0) {
-                summaryContent.innerHTML = '<div class="empty-summary">No events this month</div>';
-                return;
-            }
-
-            // Sort events by date
-            monthEvents.sort((a, b) => new Date(a.displayDate) - new Date(b.displayDate));
-
-            // Create summary HTML
-            const summaryHTML = monthEvents.map(event => {
-                const timeDisplay = event.time ? formatTimeDisplay(event.time) : '';
-                return `
-                    <div class="summary-event">
-                        <div class="summary-event-title">${event.title}${event.recurring ? ' 🔄' : ''}</div>
-                        <div class="summary-event-date">${event.displayDateFormatted}${timeDisplay ? ` • ${timeDisplay}` : ''}</div>
-                    </div>
-                `;
-            }).join('');
-
-            summaryContent.innerHTML = summaryHTML;
-        }
-
-        // Add quick event for today
-        function addQuickEvent(title, eventType, time) {
-            const today = new Date();
-            const newEvent = {
-                id: Date.now().toString(),
-                title,
-                date: formatDate(today),
-                time: time || '',
-                eventType: eventType,
-                color: '#90EE90',
-                description: '',
-                recurring: false,
-                recurringDays: []
-            };
-            events.push(newEvent);
-            saveEvents();
-            renderCalendar();
-            updateMonthlySummary();
-        }
-
-        // Attach event listeners
-        function attachEventListeners() {
-            document.getElementById('prevBtn').addEventListener('click', () => {
-                currentDate.setMonth(currentDate.getMonth() - 1);
-                renderCalendar();
-                updateMonthlySummary();
-            });
-
-            document.getElementById('nextBtn').addEventListener('click', () => {
-                currentDate.setMonth(currentDate.getMonth() + 1);
-                renderCalendar();
-                updateMonthlySummary();
-            });
-
-            document.getElementById('todayBtn').addEventListener('click', () => {
-                currentDate = new Date();
-                renderCalendar();
-                updateMonthlySummary();
-            });
-
-            document.getElementById('addEventBtn').addEventListener('click', () => {
-                openEventModal(new Date());
-            });
-
-            document.getElementById('printBtn').addEventListener('click', () => {
-                window.print();
-            });
-
-            // Quick event buttons
-            document.getElementById('quickLunch').addEventListener('click', () => {
-                addQuickEvent('Lunch Time', 'recurring', '12:00');
-                alert('Lunch Time added for today!');
-            });
-
-            document.getElementById('quickBreak').addEventListener('click', () => {
-                addQuickEvent('Break Time', 'timed', '10:30');
-                alert('Break Time added for today!');
-            });
-
-            document.getElementById('quickPE').addEventListener('click', () => {
-                addQuickEvent('PE Class', 'timed', '15:00');
-                alert('PE Class added for today!');
-            });
-
-            document.getElementById('quickArt').addEventListener('click', () => {
-                addQuickEvent('Art Class', 'new', '14:00');
-                alert('Art Class added for today!');
-            });
-
-            document.getElementById('closeModal').addEventListener('click', closeEventModal);
-            document.getElementById('cancelBtn').addEventListener('click', closeEventModal);
-            document.getElementById('saveEventBtn').addEventListener('click', saveEvent);
-            document.getElementById('deleteEventBtn').addEventListener('click', deleteEvent);
-
-            // Close modal when clicking outside
-            document.getElementById('eventModal').addEventListener('click', (e) => {
-                if (e.target.id === 'eventModal') {
-                    closeEventModal();
-                }
-            });
-
-            // Keyboard accessibility
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape') {
-                    closeEventModal();
-                }
-            });
-        }
-
-        // Start the app
-        init();
-    </script>
+    <div class="form-group">
+      <label for="fDesc">💬 Notes <small style="font-weight:normal;opacity:0.7">(optional)</small></label>
+      <textarea id="fDesc" placeholder="Any extra details..."></textarea>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-save"   id="modalSaveBtn">💾 Save</button>
+      <button class="btn btn-delete" id="modalDeleteBtn" style="display:none;">🗑️ Delete</button>
+      <button class="btn btn-cancel" id="modalCancelBtn">❌ Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     JAVASCRIPT
+================================================================ -->
+<script>
+"use strict";
+
+/* ============================================================
+   CONFIGURATION — edit these to customise without touching logic
+============================================================ */
+const TYPE_META = {
+  class:    { icon: "📚", chipClass: "chip-class",    label: "Class",    defaultColor: "#bbdefb" },
+  activity: { icon: "⚽", chipClass: "chip-activity", label: "Activity", defaultColor: "#c8e6c9" },
+  meal:     { icon: "🍽️", chipClass: "chip-meal",     label: "Meal",     defaultColor: "#ffe0b2" },
+  special:  { icon: "⭐", chipClass: "chip-special",  label: "Special",  defaultColor: "#fce4ec" },
+  deadline: { icon: "📌", chipClass: "chip-deadline", label: "Deadline", defaultColor: "#ffcdd2" },
+  reminder: { icon: "🔔", chipClass: "chip-reminder", label: "Reminder", defaultColor: "#e1bee7" },
+};
+
+const QUICK_PRESETS = {
+  lunch:   { title: "Lunch",    type: "meal",     time: "12:00" },
+  break:   { title: "Break",    type: "reminder", time: "10:30" },
+  pe:      { title: "PE Class", type: "activity", time: "14:00" },
+  art:     { title: "Art",      type: "activity", time: "13:00" },
+  reading: { title: "Reading",  type: "class",    time: "09:00" },
+  math:    { title: "Math",     type: "class",    time: "10:00" },
+};
+
+const COLOR_PALETTE = [
+  "#bbdefb", "#c8e6c9", "#ffe0b2", "#fce4ec", "#ffcdd2", "#e1bee7",
+  "#fff9c4", "#b2dfdb", "#ffccbc", "#cfd8dc", "#f0f4c3", "#d1c4e9",
+  "#b3e5fc", "#dcedc8", "#ffe082", "#f8bbd9", "#ef9a9a", "#ce93d8",
+];
+
+/* ============================================================
+   STATE
+============================================================ */
+let currentDate   = new Date();
+let events        = [];
+let editingId     = null;
+let draggedId     = null;
+
+/* ============================================================
+   STORAGE
+============================================================ */
+function loadEvents() {
+  try {
+    const raw = localStorage.getItem("kidcal_v2");
+    events = raw ? JSON.parse(raw) : [];
+  } catch (_) {
+    events = [];
+  }
+  if (events.length === 0) seedDemo();
+}
+
+function saveEvents() {
+  localStorage.setItem("kidcal_v2", JSON.stringify(events));
+}
+
+function seedDemo() {
+  const today = new Date();
+  const d = n => fmtDate(new Date(today.getFullYear(), today.getMonth(), today.getDate() + n));
+
+  events = [
+    {
+      id: "d1", title: "Morning Meeting", type: "class",
+      time: "09:00", date: d(0), color: "#bbdefb",
+      recurring: true, recurringDays: ["1","2","3","4","5"], desc: "Daily check-in with the class",
+    },
+    {
+      id: "d2", title: "Lunch", type: "meal",
+      time: "12:00", date: d(0), color: "#ffe0b2",
+      recurring: true, recurringDays: ["1","2","3","4","5"], desc: "Cafeteria lunch",
+    },
+    {
+      id: "d3", title: "Break", type: "reminder",
+      time: "10:30", date: d(0), color: "#e1bee7",
+      recurring: true, recurringDays: ["1","2","3","4","5"], desc: "Mid-morning break",
+    },
+    {
+      id: "d4", title: "Art Class", type: "activity",
+      time: "14:00", date: d(2), color: "#fce4ec",
+      recurring: false, recurringDays: [], desc: "Painting and drawing",
+    },
+    {
+      id: "d5", title: "PE Class", type: "activity",
+      time: "15:00", date: d(4), color: "#c8e6c9",
+      recurring: false, recurringDays: [], desc: "Physical education outdoors",
+    },
+  ];
+  saveEvents();
+}
+
+/* ============================================================
+   DATE HELPERS
+============================================================ */
+function fmtDate(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function isToday(date) {
+  const n = new Date();
+  return (
+    date.getDate()     === n.getDate()  &&
+    date.getMonth()    === n.getMonth() &&
+    date.getFullYear() === n.getFullYear()
+  );
+}
+
+function fmt12(t) {
+  if (!t) return "";
+  const [h, m] = t.split(":").map(Number);
+  const ampm = h >= 12 ? "PM" : "AM";
+  const h12  = h === 0 ? 12 : h > 12 ? h - 12 : h;
+  return `${h12}:${String(m).padStart(2,"0")} ${ampm}`;
+}
+
+function getEventsForDate(date) {
+  const ds  = fmtDate(date);
+  const dow = String(date.getDay()); // "0"=Sun … "6"=Sat
+  return events
+    .filter(ev => {
+      if (ev.recurring && ev.recurringDays && ev.recurringDays.includes(dow)) return true;
+      return ev.date === ds;
+    })
+    .sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+}
+
+/* ============================================================
+   RENDER CALENDAR
+============================================================ */
+function renderCalendar() {
+  const yr = currentDate.getFullYear();
+  const mo = currentDate.getMonth();
+
+  document.getElementById("monthLabel").textContent =
+    currentDate.toLocaleDateString("en-US", { month: "long", year: "numeric" }).toUpperCase();
+
+  const grid = document.getElementById("daysGrid");
+  grid.innerHTML = "";
+
+  const firstDow   = new Date(yr, mo, 1).getDay();         // 0=Sun
+  const daysInMo   = new Date(yr, mo + 1, 0).getDate();
+  const prevDays   = new Date(yr, mo, 0).getDate();
+  const adjFirst   = firstDow === 0 ? 6 : firstDow - 1;    // shift to Mon=0
+
+  // Leading filler cells (previous month, weekdays only)
+  for (let i = adjFirst - 1; i >= 0; i--) {
+    grid.appendChild(makeDayCell(prevDays - i, true, null));
+  }
+
+  // Current month (skip Sat/Sun)
+  for (let d = 1; d <= daysInMo; d++) {
+    const date = new Date(yr, mo, d);
+    if (date.getDay() === 0 || date.getDay() === 6) continue;
+    grid.appendChild(makeDayCell(d, false, date));
+  }
+
+  // Trailing filler to complete the last row
+  const used  = grid.children.length;
+  const trail = 10 - (used % 10);
+  if (trail < 10) {
+    for (let d = 1; d <= trail; d++) {
+      grid.appendChild(makeDayCell(d, true, null));
+    }
+  }
+
+  renderSummary();
+}
+
+/* ============================================================
+   BUILD ONE DAY CELL
+============================================================ */
+function makeDayCell(dayNum, isOther, date) {
+  const cell = document.createElement("div");
+  cell.className = "day-cell" + (isOther ? " other-month" : "");
+  cell.setAttribute("role", "gridcell");
+
+  if (!isOther && date) {
+    const today = isToday(date);
+    if (today) cell.classList.add("is-today");
+    cell.setAttribute("aria-label",
+      date.toLocaleDateString("en-US", { weekday:"long", month:"long", day:"numeric" }) +
+      (today ? " — today" : "")
+    );
+  }
+
+  // Day number
+  const numEl = document.createElement("div");
+  numEl.className = "day-num";
+  numEl.textContent = dayNum;
+  if (!isOther && date && isToday(date)) {
+    const badge = document.createElement("span");
+    badge.className = "today-badge";
+    badge.textContent = "TODAY";
+    numEl.appendChild(badge);
+  }
+  cell.appendChild(numEl);
+
+  if (isOther || !date) return cell;
+
+  // Events list
+  const evList = document.createElement("div");
+  evList.className = "day-events";
+  getEventsForDate(date).forEach(ev => evList.appendChild(makeChip(ev, date)));
+  cell.appendChild(evList);
+
+  // Click empty area → add event
+  cell.addEventListener("click", e => {
+    if (e.target.closest(".event-chip")) return;
+    openModal(date);
+  });
+
+  // Drag-over target
+  cell.addEventListener("dragover", e => { e.preventDefault(); cell.classList.add("drag-over"); });
+  cell.addEventListener("dragleave", ()  => cell.classList.remove("drag-over"));
+  cell.addEventListener("drop", e => {
+    e.preventDefault();
+    cell.classList.remove("drag-over");
+    if (draggedId) dropEvent(draggedId, date);
+  });
+
+  return cell;
+}
+
+/* ============================================================
+   BUILD ONE EVENT CHIP
+============================================================ */
+function makeChip(ev, date) {
+  const meta  = TYPE_META[ev.type] || TYPE_META.class;
+  const chip  = document.createElement("div");
+
+  chip.className = `event-chip ${meta.chipClass}`;
+  chip.setAttribute("role", "button");
+  chip.setAttribute("tabindex", "0");
+  chip.setAttribute("aria-label",
+    `${ev.title}${ev.time ? " at " + fmt12(ev.time) : ""}. ${ev.recurring ? "Recurring. " : ""}Click to edit.`
+  );
+  chip.draggable = true;
+
+  // Override colours if a custom colour was saved
+  if (ev.color && ev.color !== meta.defaultColor) {
+    chip.style.background   = ev.color;
+    chip.style.borderColor  = darken(ev.color, 0.22);
+    chip.style.color        = contrastColor(ev.color);
+  }
+
+  const icon  = document.createElement("span");
+  icon.className   = "chip-icon";
+  icon.textContent = meta.icon;
+  icon.setAttribute("aria-hidden", "true");
+
+  const text  = document.createElement("span");
+  let label   = ev.title;
+  if (ev.time)      label = `${fmt12(ev.time)} ${label}`;
+  if (ev.recurring) label += " 🔄";
+  text.textContent = label;
+
+  chip.appendChild(icon);
+  chip.appendChild(text);
+
+  // Click → edit
+  chip.addEventListener("click", e => { e.stopPropagation(); openModal(date, ev.id); });
+  chip.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openModal(date, ev.id); }
+  });
+
+  // Drag start/end
+  chip.addEventListener("dragstart", e => {
+    draggedId = ev.id;
+    chip.classList.add("dragging");
+    e.dataTransfer.effectAllowed = "move";
+  });
+  chip.addEventListener("dragend", () => {
+    draggedId = null;
+    chip.classList.remove("dragging");
+  });
+
+  return chip;
+}
+
+/* ============================================================
+   DRAG-AND-DROP — move event to new date
+============================================================ */
+function dropEvent(evId, newDate) {
+  const ev = events.find(e => e.id === evId);
+  if (!ev) return;
+
+  if (ev.recurring) {
+    toast("Recurring events repeat on set days. Edit the event to change its schedule.", "info");
+    return;
+  }
+
+  const oldDate = ev.date;
+  ev.date = fmtDate(newDate);
+  saveEvents();
+  renderCalendar();
+
+  const dateStr = newDate.toLocaleDateString("en-US", { month:"short", day:"numeric" });
+  toast(`✅ "${ev.title}" moved to ${dateStr}`, "success");
+  announce(`${ev.title} moved to ${dateStr}`);
+}
+
+/* ============================================================
+   MONTHLY SUMMARY
+============================================================ */
+function renderSummary() {
+  const yr      = currentDate.getFullYear();
+  const mo      = currentDate.getMonth();
+  const daysInMo = new Date(yr, mo + 1, 0).getDate();
+
+  const seen = new Set();
+  const list = [];
+
+  for (let d = 1; d <= daysInMo; d++) {
+    const date = new Date(yr, mo, d);
+    getEventsForDate(date).forEach(ev => {
+      const key = `${ev.id}_${fmtDate(date)}`;
+      if (!seen.has(key)) { seen.add(key); list.push({ ...ev, _date: date }); }
+    });
+  }
+
+  list.sort((a, b) => a._date - b._date || (a.time || "").localeCompare(b.time || ""));
+
+  const container = document.getElementById("summaryGrid");
+
+  if (list.length === 0) {
+    container.innerHTML = '<p class="summary-empty">No events this month.</p>';
+    return;
+  }
+
+  container.innerHTML = "";
+
+  list.forEach(ev => {
+    const meta  = TYPE_META[ev.type] || TYPE_META.class;
+    const color = ev.color || meta.defaultColor;
+    const card  = document.createElement("div");
+    card.className = "summary-card";
+    card.style.background   = color;
+    card.style.borderColor  = darken(color, 0.2);
+    card.style.color        = contrastColor(color);
+
+    const dateStr = ev._date.toLocaleDateString("en-US", { weekday:"short", month:"short", day:"numeric" });
+
+    card.innerHTML = `
+      <div class="summary-card-title">${meta.icon} ${escHtml(ev.title)}${ev.recurring ? " 🔄" : ""}</div>
+      <div class="summary-card-date">${dateStr}${ev.time ? " · " + fmt12(ev.time) : ""}</div>
+    `;
+
+    // Click summary card → jump to that day and open edit
+    card.setAttribute("role", "button");
+    card.setAttribute("tabindex", "0");
+    card.setAttribute("aria-label", `Edit ${ev.title}`);
+    card.addEventListener("click", () => openModal(ev._date, ev.id));
+    card.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openModal(ev._date, ev.id); }
+    });
+
+    container.appendChild(card);
+  });
+}
+
+/* ============================================================
+   MODAL — open / close
+============================================================ */
+function openModal(date, evId = null) {
+  editingId = evId;
+
+  // Reset form
+  document.getElementById("fTitle").value = "";
+  document.getElementById("fTime").value  = "";
+  document.getElementById("fType").value  = "class";
+  document.getElementById("fColor").value = "#bbdefb";
+  document.getElementById("fDesc").value  = "";
+  document.getElementById("fDate").value  = fmtDate(date);
+  document.querySelectorAll(".day-checks input").forEach(cb => (cb.checked = false));
+  document.querySelectorAll(".color-swatch").forEach(s => s.classList.remove("active"));
+
+  const titleEl  = document.getElementById("modalTitle");
+  const deleteBtn = document.getElementById("modalDeleteBtn");
+
+  if (evId) {
+    const ev = events.find(e => e.id === evId);
+    if (ev) {
+      titleEl.textContent = "✏️ Edit Event";
+      document.getElementById("fTitle").value = ev.title;
+      document.getElementById("fTime").value  = ev.time  || "";
+      document.getElementById("fType").value  = ev.type  || "class";
+      document.getElementById("fColor").value = ev.color || "#bbdefb";
+      document.getElementById("fDesc").value  = ev.desc  || "";
+      (ev.recurringDays || []).forEach(val => {
+        const cb = document.querySelector(`.day-checks input[value="${val}"]`);
+        if (cb) cb.checked = true;
+      });
+      highlightSwatch(ev.color);
+      deleteBtn.style.display = "inline-flex";
+    }
+  } else {
+    titleEl.textContent     = "➕ Add New Event";
+    deleteBtn.style.display = "none";
+    highlightSwatch("#bbdefb");
+  }
+
+  document.getElementById("eventModal").classList.add("open");
+  requestAnimationFrame(() => document.getElementById("fTitle").focus());
+}
+
+function closeModal() {
+  document.getElementById("eventModal").classList.remove("open");
+  editingId = null;
+}
+
+/* ============================================================
+   MODAL — save / delete
+============================================================ */
+function saveEvent() {
+  const title = document.getElementById("fTitle").value.trim();
+  const date  = document.getElementById("fDate").value;
+  const time  = document.getElementById("fTime").value;
+  const type  = document.getElementById("fType").value;
+  const color = document.getElementById("fColor").value;
+  const desc  = document.getElementById("fDesc").value.trim();
+  const rDays = [...document.querySelectorAll(".day-checks input:checked")].map(cb => cb.value);
+
+  if (!title) { toast("Please enter an event name! 📝", "error"); document.getElementById("fTitle").focus(); return; }
+  if (!date)  { toast("Please pick a date! 📅", "error"); return; }
+
+  const payload = { title, date, time, type, color, desc, recurring: rDays.length > 0, recurringDays: rDays };
+
+  if (editingId) {
+    const idx = events.findIndex(e => e.id === editingId);
+    if (idx !== -1) events[idx] = { ...events[idx], ...payload };
+    toast(`✅ "${title}" updated!`, "success");
+    announce(`${title} updated`);
+  } else {
+    events.push({ id: String(Date.now()), ...payload });
+    toast(`✅ "${title}" added!`, "success");
+    announce(`${title} added`);
+  }
+
+  saveEvents();
+  renderCalendar();
+  closeModal();
+}
+
+function deleteEvent() {
+  if (!editingId) return;
+  const ev = events.find(e => e.id === editingId);
+  if (!ev) return;
+
+  events = events.filter(e => e.id !== editingId);
+  saveEvents();
+  renderCalendar();
+  closeModal();
+  toast(`🗑️ "${ev.title}" deleted`, "success");
+  announce(`${ev.title} deleted`);
+}
+
+/* ============================================================
+   QUICK ADD — pre-fills modal
+============================================================ */
+function quickAdd(key) {
+  const preset = QUICK_PRESETS[key];
+  if (!preset) return;
+
+  // Default to today; if weekend, nudge to next Monday
+  const d = new Date();
+  if (d.getDay() === 0) d.setDate(d.getDate() + 1);
+  if (d.getDay() === 6) d.setDate(d.getDate() + 2);
+
+  openModal(d);
+
+  // Let the modal open, then fill fields
+  requestAnimationFrame(() => {
+    document.getElementById("fTitle").value = preset.title;
+    document.getElementById("fTime").value  = preset.time;
+    document.getElementById("fType").value  = preset.type;
+    const defColor = (TYPE_META[preset.type] || TYPE_META.class).defaultColor;
+    document.getElementById("fColor").value = defColor;
+    highlightSwatch(defColor);
+    // Pre-tick all weekdays for convenience
+    document.querySelectorAll(".day-checks input").forEach(cb => (cb.checked = true));
+  });
+}
+
+/* ============================================================
+   COLOR SWATCHES
+============================================================ */
+function buildSwatches() {
+  const container = document.getElementById("colorSwatches");
+  COLOR_PALETTE.forEach(hex => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "color-swatch";
+    btn.style.background = hex;
+    btn.dataset.color = hex;
+    btn.setAttribute("aria-label", `Color ${hex}`);
+    btn.addEventListener("click", () => {
+      document.getElementById("fColor").value = hex;
+      highlightSwatch(hex);
+    });
+    container.appendChild(btn);
+  });
+}
+
+function highlightSwatch(hex) {
+  document.querySelectorAll(".color-swatch").forEach(s => {
+    s.classList.toggle("active", s.dataset.color === hex);
+  });
+}
+
+/* ============================================================
+   TOAST NOTIFICATIONS
+============================================================ */
+function toast(msg, type = "") {
+  const tc = document.getElementById("toastContainer");
+  const el = document.createElement("div");
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  tc.appendChild(el);
+  setTimeout(() => el.remove(), 3100);
+}
+
+/* ============================================================
+   SCREEN READER ANNOUNCE
+============================================================ */
+function announce(msg) {
+  const el = document.getElementById("srLive");
+  el.textContent = "";
+  requestAnimationFrame(() => (el.textContent = msg));
+}
+
+/* ============================================================
+   COLOUR UTILITIES
+============================================================ */
+function darken(hex, amount) {
+  hex = hex.replace("#", "");
+  if (hex.length === 3) hex = hex.split("").map(c => c + c).join("");
+  let [r, g, b] = [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16));
+  r = Math.max(0, Math.round(r * (1 - amount)));
+  g = Math.max(0, Math.round(g * (1 - amount)));
+  b = Math.max(0, Math.round(b * (1 - amount)));
+  return `#${[r, g, b].map(v => v.toString(16).padStart(2, "0")).join("")}`;
+}
+
+function contrastColor(hex) {
+  hex = hex.replace("#", "");
+  if (hex.length === 3) hex = hex.split("").map(c => c + c).join("");
+  const [r, g, b] = [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16));
+  const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return lum > 0.58 ? "#1a1a2e" : "#ffffff";
+}
+
+function escHtml(str) {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/* ============================================================
+   WIRE UP ALL EVENT LISTENERS
+============================================================ */
+function attachListeners() {
+  // Navigation
+  document.getElementById("prevBtn").addEventListener("click", () => {
+    currentDate.setMonth(currentDate.getMonth() - 1);
+    renderCalendar();
+    announce(document.getElementById("monthLabel").textContent);
+  });
+  document.getElementById("nextBtn").addEventListener("click", () => {
+    currentDate.setMonth(currentDate.getMonth() + 1);
+    renderCalendar();
+    announce(document.getElementById("monthLabel").textContent);
+  });
+  document.getElementById("todayBtn").addEventListener("click", () => {
+    currentDate = new Date();
+    renderCalendar();
+    announce("Showing current month");
+  });
+  document.getElementById("addEventBtn").addEventListener("click", () => openModal(new Date()));
+  document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+  // Quick-add buttons
+  document.querySelectorAll("[data-quick]").forEach(btn => {
+    btn.addEventListener("click", () => quickAdd(btn.dataset.quick));
+  });
+
+  // Modal buttons
+  document.getElementById("modalSaveBtn").addEventListener("click", saveEvent);
+  document.getElementById("modalDeleteBtn").addEventListener("click", deleteEvent);
+  document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
+  document.getElementById("modalCancelBtn").addEventListener("click", closeModal);
+
+  // Close on backdrop click
+  document.getElementById("eventModal").addEventListener("click", e => {
+    if (e.target === document.getElementById("eventModal")) closeModal();
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener("keydown", e => {
+    const inModal = !!document.querySelector(".modal-backdrop.open");
+    if (e.key === "Escape") { closeModal(); return; }
+    if (!inModal && e.key === "ArrowLeft")  document.getElementById("prevBtn").click();
+    if (!inModal && e.key === "ArrowRight") document.getElementById("nextBtn").click();
+  });
+
+  // Keep swatch highlight in sync with color picker
+  document.getElementById("fColor").addEventListener("input", e => highlightSwatch(e.target.value));
+}
+
+/* ============================================================
+   INIT
+============================================================ */
+function init() {
+  loadEvents();
+  buildSwatches();
+  renderCalendar();
+  attachListeners();
+}
+
+init();
+</script>
 </body>
 </html>
